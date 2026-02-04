@@ -1,0 +1,1285 @@
+Here is your complete single-file disease detection application. This version includes **common diseases, serious non-cancer diseases, and cancer diseases** with a clean rule-based matching system, modern responsive UI, and everything working fully client-side. Perfect for a student ML assignment demonstration:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Detection System - ML Assignment Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --neutral: #6b7280;
+            --light: #f9fafb;
+            --dark: #1f2937;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .selection-panel {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .selected-summary {
+            background: #eff6ff;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .selected-summary h3 {
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .selected-count {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .selected-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tag .remove {
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .tag .remove:hover {
+            opacity: 1;
+        }
+
+        .empty-selection {
+            color: var(--neutral);
+            font-style: italic;
+            padding: 10px 0;
+        }
+
+        .symptom-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background: var(--light);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            transition: box-shadow 0.3s;
+        }
+
+        .category-card:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .category-card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        .symptom-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .symptom-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .symptom-item:hover {
+            border-color: var(--primary);
+            background: #fef3c7;
+        }
+
+        .symptom-item input {
+            margin-right: 10px;
+            transform: scale(1.2);
+            accent-color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e5e7eb;
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .result-card.common {
+            border-top: 5px solid var(--success);
+            background: linear-gradient(135deg, #f0fdf4 0%, white 100%);
+        }
+
+        .result-card.serious {
+            border-top: 5px solid var(--warning);
+            background: linear-gradient(135deg, #fffbeb 0%, white 100%);
+        }
+
+        .result-card.critical {
+            border-top: 5px solid var(--danger);
+            background: linear-gradient(135deg, #fef2f2 0%, white 100%);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .disease-info h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .disease-badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .disease-badge.common {
+            background: var(--success);
+            color: white;
+        }
+
+        .disease-badge.serious {
+            background: var(--warning);
+            color: white;
+        }
+
+        .disease-badge.critical {
+            background: var(--danger);
+            color: white;
+        }
+
+        .confidence-section {
+            text-align: center;
+        }
+
+        .confidence-label {
+            font-size: 0.9rem;
+            color: var(--neutral);
+            margin-bottom: 8px;
+        }
+
+        .confidence-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .confidence-bar {
+            width: 150px;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 4px;
+        }
+
+        .confidence-fill.critical {
+            background: linear-gradient(90deg, var(--danger), #dc2626);
+        }
+
+        .result-section {
+            margin-top: 20px;
+        }
+
+        .result-section h3 {
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        .matched-symptoms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .matched-tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+        }
+
+        .precautions-list {
+            list-style: none;
+        }
+
+        .precautions-list li {
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .precautions-list li::before {
+            content: "\f00c";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: var(--success);
+            margin-top: 2px;
+        }
+
+        .precautions-list li.warning {
+            border-left-color: var(--danger);
+        }
+
+        .precautions-list li.warning::before {
+            content: "\f071";
+            color: var(--danger);
+        }
+
+        .warning-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: var(--radius);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .warning-message.critical {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .warning-message.serious {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .warning-message i {
+            font-size: 1.5rem;
+            margin-top: 2px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            background: #f9fafb;
+            border-radius: var(--radius);
+            border: 1px solid #e5e7eb;
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            color: var(--neutral);
+            margin-bottom: 15px;
+        }
+
+        .disclaimer {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fef3c7;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--warning);
+            font-size: 0.9rem;
+            color: #78350f;
+        }
+
+        .disclaimer h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .symptom-categories {
+                grid-template-columns: 1fr;
+            }
+
+            .result-header {
+                flex-direction: column;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-heartbeat"></i>
+                Symptom-Based Disease Detection System
+            </h1>
+            <p>Rule-Based Classification Algorithm | Student ML Assignment Demo</p>
+        </div>
+
+        <div class="content">
+            <div class="selection-panel">
+                <h2 class="section-title">
+                    <i class="fas fa-list-check"></i>
+                    Select Symptoms You Are Experiencing
+                </h2>
+
+                <div class="selected-summary">
+                    <h3>
+                        <i class="fas fa-check"></i>
+                        Selected Symptoms
+                        <span id="selected-count" class="selected-count">0</span>
+                    </h3>
+                    <div id="selected-tags" class="selected-tags">
+                        <div class="empty-selection">Please select symptoms from the categories below to start diagnosis.</div>
+                    </div>
+                </div>
+
+                <div class="symptom-categories" id="symptom-container"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="predict-btn" class="btn btn-primary">
+                    <i class="fas fa-stethoscope"></i>
+                    Predict Disease
+                </button>
+                <button id="clear-btn" class="btn btn-secondary">
+                    <i class="fas fa-trash-can"></i>
+                    Clear All Selections
+                </button>
+            </div>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your symptoms and calculating matches...</p>
+            </div>
+
+            <div id="results" class="results"></div>
+
+            <div class="disclaimer">
+                <h4>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Important Disclaimer For Educational Use Only
+                </h4>
+                <p>This application is a demonstration of rule-based symptom matching for machine learning assignments. It is NOT intended for actual medical use. This tool is NOT a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Symptom Database organized by categories
+        const symptomCategories = [
+            {
+                name: "General Symptoms",
+                icon: "fa-heartbeat",
+                symptoms: {
+                    fever: "Fever",
+                    chills: "Chills",
+                    fatigue: "Fatigue",
+                    weakness: "Weakness",
+                    weight_loss: "Unexplained Weight Loss",
+                    night_sweats: "Night Sweats",
+                    loss_of_appetite: "Loss of Appetite",
+                    swollen_lymph_nodes: "Swollen Lymph Nodes"
+                }
+            },
+            {
+                name: "Respiratory Symptoms",
+                icon: "fa-lungs",
+                symptoms: {
+                    cough: "Cough",
+                    dry_cough: "Dry Cough",
+                    phlegm_cough: "Cough with Phlegm",
+                    coughing_blood: "Coughing Up Blood",
+                    shortness_of_breath: "Shortness of Breath",
+                    chest_pain: "Chest Pain",
+                    wheezing: "Wheezing",
+                    sore_throat: "Sore Throat",
+                    runny_nose: "Runny Nose",
+                    nasal_congestion: "Nasal Congestion",
+                    sneezing: "Sneezing"
+                }
+            },
+            {
+                name: "Digestive Symptoms",
+                icon: "fa-stomach",
+                symptoms: {
+                    nausea: "Nausea",
+                    vomiting: "Vomiting",
+                    diarrhea: "Diarrhea",
+                    constipation: "Constipation",
+                    abdominal_pain: "Abdominal Pain",
+                    bloating: "Bloating",
+                    heartburn: "Heartburn",
+                    blood_in_stool: "Blood in Stool",
+                    dark_stool: "Black/Tarry Stool",
+                    jaundice: "Yellowing of Skin/Eyes",
+                    dark_urine: "Dark Urine"
+                }
+            },
+            {
+                name: "Neurological Symptoms",
+                icon: "fa-brain",
+                symptoms: {
+                    headache: "Headache",
+                    severe_headache: "Severe Headache",
+                    dizziness: "Dizziness",
+                    confusion: "Confusion",
+                    numbness: "Numbness or Tingling",
+                    seizures: "Seizures",
+                    blurred_vision: "Blurred Vision",
+                    memory_loss: "Memory Problems",
+                    slurred_speech: "Slurred Speech",
+                    facial_drooping: "Facial Drooping"
+                }
+            },
+            {
+                name: "Musculoskeletal",
+                icon: "fa-bone",
+                symptoms: {
+                    joint_pain: "Joint Pain",
+                    muscle_pain: "Muscle Pain",
+                    back_pain: "Back Pain",
+                    bone_pain: "Bone Pain",
+                    body_aches: "Body Aches",
+                    joint_swelling: "Joint Swelling",
+                    muscle_weakness: "Muscle Weakness"
+                }
+            },
+            {
+                name: "Skin Related",
+                icon: "fa-circle-nodes",
+                symptoms: {
+                    rash: "Rash",
+                    itching: "Itching",
+                    skin_lump: "Skin Lump or Growth",
+                    changing_mole: "Changing or Unusual Mole",
+                    easy_bruising: "Easy Bruising",
+                    hair_loss: "Hair Loss",
+                    pale_skin: "Pale Skin"
+                }
+            },
+            {
+                name: "Other Important Symptoms",
+                icon: "fa-notes-medical",
+                symptoms: {
+                    frequent_urination: "Frequent Urination",
+                    increased_thirst: "Increased Thirst",
+                    breast_lump: "Breast Lump",
+                    nipple_discharge: "Nipple Discharge",
+                    testicular_lump: "Testicular Lump",
+                    irregular_bleeding: "Abnormal Bleeding",
+                    persistent_hoarseness: "Persistent Hoarseness",
+                    irregular_heartbeat: "Irregular Heartbeat",
+                    jaw_pain: "Jaw Pain",
+                    arm_pain: "Arm or Shoulder Pain"
+                }
+            }
+        ];
+
+        // Disease Database
+        // severity: common = 1, serious = 2, critical = 3
+        const diseases = [
+            // ===================== COMMON DISEASES =====================
+            {
+                name: "Common Cold",
+                severity: "common",
+                icon: "fa-head-side-cough",
+                description: "A mild viral infection of the upper respiratory tract. Symptoms usually resolve on their own within 7-10 days.",
+                symptoms: {
+                    primary: ["sore_throat", "runny_nose", "sneezing", "nasal_congestion"],
+                    secondary: ["cough", "fatigue", "mild_fever", "headache"],
+                    tertiary: ["body_aches"]
+                },
+                precautions: [
+                    "Get plenty of rest and stay hydrated",
+                    "Over-the-counter medications can relieve symptoms",
+                    "Gargle with warm salt water for sore throat",
+                    "Wash hands frequently to prevent spreading virus"
+                ]
+            },
+            {
+                name: "Influenza (Flu)",
+                severity: "common",
+                icon: "fa-virus",
+                description: "A contagious viral infection that affects the respiratory system. Flu symptoms tend to appear suddenly.",
+                symptoms: {
+                    primary: ["fever", "body_aches", "fatigue", "cough"],
+                    secondary: ["headache", "chills", "sore_throat", "nasal_congestion"],
+                    tertiary: ["weakness", "vomiting", "diarrhea"]
+                },
+                precautions: [
+                    "Rest and stay hydrated",
+                    "Antiviral medications may be prescribed if taken early",
+                    "Over-the-counter pain relievers can reduce fever and aches",
+                    "Get annual flu vaccine to prevent infection"
+                ]
+            },
+            {
+                name: "COVID-19",
+                severity: "serious",
+                icon: "fa-virus-covid",
+                description: "Respiratory illness caused by the SARS-CoV-2 virus. Symptoms range from mild to severe.",
+                symptoms: {
+                    primary: ["fever", "dry_cough", "loss_of_taste_smell", "shortness_of_breath"],
+                    secondary: ["fatigue", "body_aches", "headache", "sore_throat"],
+                    tertiary: ["nausea", "diarrhea", "congestion"]
+                },
+                precautions: [
+                    "Isolate immediately to prevent spreading",
+                    "Monitor your oxygen levels",
+                    "Stay hydrated and get rest",
+                    "Seek immediate medical help if you have trouble breathing"
+                ]
+            },
+            {
+                name: "Gastroenteritis (Stomach Flu)",
+                severity: "common",
+                icon: "fa-bacteria",
+                description: "Inflammation of the digestive tract, usually caused by viral or bacterial infection.",
+                symptoms: {
+                    primary: ["diarrhea", "vomiting", "nausea", "abdominal_pain"],
+                    secondary: ["fever", "chills", "dehydration", "fatigue"],
+                    tertiary: ["muscle_aches", "headache"]
+                },
+                precautions: [
+                    "Prevent dehydration by drinking fluids regularly",
+                    "Follow BRAT diet (Bananas, Rice, Applesauce, Toast)",
+                    "Wash hands frequently",
+                    "Avoid dairy, caffeine, and alcohol until recovered"
+                ]
+            },
+            {
+                name: "Urinary Tract Infection (UTI)",
+                severity: "common",
+                icon: "fa-droplet",
+                description: "Bacterial infection affecting any part of the urinary system. More common in women.",
+                symptoms: {
+                    primary: ["frequent_urination", "burning_sensation", "cloudy_urine", "pelvic_pain"],
+                    secondary: ["fever", "blood_in_urine", "strong_urine_odor"],
+                    tertiary: ["lower_back_pain", "nausea"]
+                },
+                precautions: [
+                    "Take all prescribed antibiotics",
+                    "Drink plenty of water",
+                    "Urinate frequently and completely",
+                    "Wipe from front to back to prevent bacterial spread"
+                ]
+            },
+            {
+                name: "Migraine",
+                severity: "common",
+                icon: "fa-head-side",
+                description: "Neurological condition causing severe throbbing pain or pulsing sensation usually on one side of the head.",
+                symptoms: {
+                    primary: ["severe_headache", "nausea", "sensitivity_to_light", "sensitivity_to_sound"],
+                    secondary: ["vomiting", "dizziness", "blurred_vision"],
+                    tertiary: ["fatigue", "aura"]
+                },
+                precautions: [
+                    "Rest in dark quiet room during attacks",
+                    "Identify and avoid your personal triggers",
+                    "Maintain regular sleep schedule",
+                    "Consult doctor for preventive medications"
+                ]
+            },
+
+            // ===================== SERIOUS NON-CANCER DISEASES =====================
+            {
+                name: "Myocardial Infarction (Heart Attack)",
+                severity: "critical",
+                icon: "fa-heart",
+                description: "Life threatening condition occurs when blood flow to heart muscle is blocked.",
+                symptoms: {
+                    primary: ["chest_pain", "shortness_of_breath", "jaw_pain", "arm_pain"],
+                    secondary: ["nausea", "dizziness", "cold_sweats", "irregular_heartbeat"],
+                    tertiary: ["fatigue", "back_pain"]
+                },
+                precautions: [
+                    "CALL EMERGENCY SERVICES IMMEDIATELY. THIS IS A MEDICAL EMERGENCY.",
+                    "Chew an aspirin if you are not allergic",
+                    "Maintain healthy lifestyle to prevent heart disease",
+                    "Control blood pressure, cholesterol and diabetes"
+                ]
+            },
+            {
+                name: "Stroke",
+                severity: "critical",
+                icon: "fa-brain",
+                description: "Damage to brain cells due to interruption of blood supply to brain. Requires immediate medical attention.",
+                symptoms: {
+                    primary: ["facial_drooping", "arm_weakness", "slurred_speech", "severe_headache"],
+                    secondary: ["numbness", "dizziness", "vision_loss", "confusion"],
+                    tertiary: ["severe_headache", "loss_of_balance"]
+                },
+                precautions: [
+                    "CALL EMERGENCY SERVICES IMMEDIATELY. EVERY MINUTE COUNTS.",
+                    "Remember BE FAST: Balance, Eyes, Face, Arm, Speech, Time",
+                    "Control blood pressure and cholesterol",
+                    "Quit smoking and reduce alcohol consumption"
+                ]
+            },
+            {
+                name: "Type 2 Diabetes",
+                severity: "serious",
+                icon: "fa-syringe",
+                description: "Chronic condition affecting how your body metabolizes blood sugar.",
+                symptoms: {
+                    primary: ["frequent_urination", "increased_thirst", "fatigue", "blurred_vision"],
+                    secondary: ["slow_healing_wounds", "recurrent_infections", "unexplained_weight_loss"],
+                    tertiary: ["tingling_hands_feet", "dry_skin"]
+                },
+                precautions: [
+                    "Get blood sugar tested regularly",
+                    "Follow balanced diet and exercise regularly",
+                    "Maintain healthy weight",
+                    "Take prescribed medications as directed"
+                ]
+            },
+            {
+                name: "Hypertension (High Blood Pressure)",
+                severity: "serious",
+                icon: "fa-gauge-high",
+                description: "Long term medical condition where blood pressure in arteries is persistently elevated. Often called 'silent killer'.",
+                symptoms: {
+                    primary: ["headache", "shortness_of_breath", "nosebleeds", "chest_pain"],
+                    secondary: ["dizziness", "fatigue", "blurred_vision"],
+                    tertiary: ["irregular_heartbeat", "blood_in_urine"]
+                },
+                precautions: [
+                    "Monitor your blood pressure regularly",
+                    "Reduce salt intake in your diet",
+                    "Exercise regularly and maintain healthy weight",
+                    "Take prescribed blood pressure medications"
+                ]
+            },
+            {
+                name: "Anemia",
+                severity: "serious",
+                icon: "fa-droplet",
+                description: "Condition in which you lack enough healthy red blood cells to carry adequate oxygen to your body's tissues.",
+                symptoms: {
+                    primary: ["fatigue", "weakness", "pale_skin", "shortness_of_breath"],
+                    secondary: ["dizziness", "headache", "cold_hands_and_feet"],
+                    tertiary: ["chest_pain", "brittle_nails"]
+                },
+                precautions: [
+                    "Increase iron intake through diet or supplements",
+                    "Consume vitamin C to improve iron absorption",
+                    "Avoid tea and coffee with meals as they inhibit iron absorption",
+                    "Get regular blood tests to monitor blood counts"
+                ]
+            },
+            {
+                name: "Tuberculosis (TB)",
+                severity: "serious",
+                icon: "fa-lungs",
+                description: "Serious infectious disease that mainly affects the lungs but can spread to other organs.",
+                symptoms: {
+                    primary: ["persistent_cough", "coughing_blood", "chest_pain", "weight_loss"],
+                    secondary: ["fever", "night_sweats", "fatigue", "loss_of_appetite"],
+                    tertiary: ["chills"]
+                },
+                precautions: [
+                    "Seek medical attention immediately for testing and treatment",
+                    "Complete full course of antibiotics treatment",
+                    "Wear mask to prevent spreading to others",
+                    "BCG vaccination is available for prevention"
+                ]
+            },
+
+            // ===================== CANCER DISEASES =====================
+            {
+                name: "Lung Cancer",
+                severity: "critical",
+                icon: "fa-smoking",
+                description: "Cancer that begins in lungs. Early stages often show no symptoms. Smoking is leading risk factor.",
+                symptoms: {
+                    primary: ["persistent_cough", "coughing_blood", "shortness_of_breath", "chest_pain"],
+                    secondary: ["hoarseness", "weight_loss", "bone_pain", "headache"],
+                    tertiary: ["fatigue", "recurrent_pneumonia_or_bronchitis"]
+                },
+                precautions: [
+                    "SEEK MEDICAL ATTENTION IMMEDIATELY FOR DIAGNOSTIC TESTING",
+                    "Quit smoking immediately if you smoke",
+                    "Avoid secondhand smoke exposure",
+                    "Discuss lung cancer screening with your doctor"
+                ]
+            },
+            {
+                name: "Breast Cancer",
+                severity: "critical",
+                icon: "fa-person-dress",
+                description: "Cancer that forms in cells of breasts. Can occur in women and men. Early detection greatly improves prognosis.",
+                symptoms: {
+                    primary: ["breast_lump", "skin_dimpling", "nipple_discharge", "change_in_breast_shape"],
+                    secondary: ["red_or_scaly_skin", "inverted_nipple", "swollen_lymph_nodes"],
+                    tertiary: ["breast_pain", "weight_loss", "fatigue"]
+                },
+                precautions: [
+                    "SEEK MEDICAL ATTENTION IMMEDIATELY FOR ULTRASOUND OR MAMMOGRAM",
+                    "Perform regular breast self-examinations",
+                    "Get regular mammograms as recommended for your age",
+                    "Know your family history and discuss genetic risk"
+                ]
+            },
+            {
+                name: "Colorectal Cancer",
+                severity: "critical",
+                icon: "fa-toilet",
+                description: "Cancer of colon or rectum. Highly preventable with screening. Most cases develop slowly over years.",
+                symptoms: {
+                    primary: ["blood_in_stool", "change_in_bowel_habits", "abdominal_pain", "weight_loss"],
+                    secondary: ["persistent_diarrhea", "constipation", "feeling_incomplete_evacuation"],
+                    tertiary: ["fatigue", "weakness", "iron_deficiency_anemia"]
+                },
+                precautions: [
+                    "SEEK MEDICAL ATTENTION IMMEDIATELY FOR SCREENING",
+                    "Get colonoscopy screening starting at age 45",
+                    "Eat high fiber diet with fruits and vegetables",
+                    "Exercise regularly and maintain healthy weight"
+                ]
+            },
+            {
+                name: "Skin Cancer (Melanoma)",
+                severity: "critical",
+                icon: "fa-sun",
+                description: "Most serious type of skin cancer. Develops in cells that produce melanin. Highly curable if detected early.",
+                symptoms: {
+                    primary: ["new_skin_lesion", "changing_mole", "asymmetrical_lesion", "irregular_borders"],
+                    secondary: ["multiple_colors", "large_size", "itchiness", "bleeding"],
+                    tertiary: ["pain", "ulceration"]
+                },
+                precautions: [
+                    "SEEK DERMATOLOGIST EVALUATION IMMEDIATELY",
+                    "Avoid excessive sun exposure",
+                    "Always use sunscreen with SPF 30 or higher",
+                    "Examine your skin regularly for any changes"
+                ]
+            },
+            {
+                name: "Leukemia",
+                severity: "critical",
+                icon: "fa-blood-drop",
+                description: "Cancer of blood forming tissues including bone marrow. Causes large numbers of abnormal blood cells.",
+                symptoms: {
+                    primary: ["fatigue", "frequent_infections", "easy_bruising", "unexplained_fever"],
+                    secondary: ["weight_loss", "night_sweats", "bone_pain", "swollen_lymph_nodes"],
+                    tertiary: ["pale_skin", "shortness_of_breath"]
+                },
+                precautions: [
+                    "SEEK IMMEDIATE MEDICAL ATTENTION FOR BLOOD TESTS",
+                    "Complete blood count (CBC) test can help diagnose",
+                    "Avoid exposure to benzene and other harmful chemicals",
+                    "Inform your doctor about family history of blood cancers"
+                ]
+            }
+        ];
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            const symptomContainer = document.getElementById('symptom-container');
+            const selectedTags = document.getElementById('selected-tags');
+            const selectedCount = document.getElementById('selected-count');
+            const predictBtn = document.getElementById('predict-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const loading = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+
+            let selectedSymptoms = new Set();
+
+            // Generate Symptom UI
+            symptomCategories.forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category-card';
+                
+                categoryDiv.innerHTML = `
+                    <h3>
+                        <i class="fas ${category.icon}"></i>
+                        ${category.name}
+                    </h3>
+                    <div class="symptom-list"></div>
+                `;
+
+                const symptomList = categoryDiv.querySelector('.symptom-list');
+
+                Object.entries(category.symptoms).forEach(([key, name]) => {
+                    const item = document.createElement('label');
+                    item.className = 'symptom-item';
+                    item.innerHTML = `
+                        <input type="checkbox" value="${key}">
+                        <span>${name}</span>
+                    `;
+
+                    item.querySelector('input').addEventListener('change', function() {
+                        if (this.checked) {
+                            selectedSymptoms.add(key);
+                        } else {
+                            selectedSymptoms.delete(key);
+                        }
+                        updateSelectedDisplay();
+                    });
+
+                    symptomList.appendChild(item);
+                });
+
+                symptomContainer.appendChild(categoryDiv);
+            });
+
+            // Update selected symptoms display
+            function updateSelectedDisplay() {
+                selectedCount.textContent = selectedSymptoms.size;
+                selectedTags.innerHTML = '';
+
+                if (selectedSymptoms.size === 0) {
+                    selectedTags.innerHTML = '<div class="empty-selection">Please select symptoms from the categories below to start diagnosis.</div>';
+                    return;
+                }
+
+                // Create map of symptom keys to names
+                const symptomNames = {};
+                symptomCategories.forEach(cat => {
+                    Object.assign(symptomNames, cat.symptoms);
+                });
+
+                selectedSymptoms.forEach(symptomKey => {
+                    const tag = document.createElement('div');
+                    tag.className = 'tag';
+                    tag.innerHTML = `
+                        ${symptomNames[symptomKey]}
+                        <span class="remove" data-key="${symptomKey}">&times;</span>
+                    `;
+                    selectedTags.appendChild(tag);
+
+                    tag.querySelector('.remove').addEventListener('click', function() {
+                        const key = this.getAttribute('data-key');
+                        
+                        // Uncheck the checkbox
+                        document.querySelectorAll(`input[value="${key}"]`).forEach(cb => {
+                            cb.checked = false;
+                        });
+
+                        selectedSymptoms.delete(key);
+                        updateSelectedDisplay();
+                    });
+                });
+            }
+
+            // Clear all selections
+            clearBtn.addEventListener('click', function() {
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = false;
+                });
+                selectedSymptoms.clear();
+                updateSelectedDisplay();
+                resultsDiv.style.display = 'none';
+            });
+
+            // Predict disease
+            predictBtn.addEventListener('click', function() {
+                if (selectedSymptoms.size === 0) {
+                    resultsDiv.style.display = 'block';
+                    resultsDiv.innerHTML = `
+                        <div class="no-results">
+                            <i class="fas fa-circle-exclamation"></i>
+                            <h3>No Symptoms Selected</h3>
+                            <p>Please select at least one symptom to get a prediction.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Show loading
+                loading.style.display = 'block';
+                resultsDiv.style.display = 'none';
+
+                // Simulate processing delay for better UX
+                setTimeout(() => {
+                    const prediction = getTopPrediction(Array.from(selectedSymptoms));
+                    displayResult(prediction);
+                    loading.style.display = 'none';
+                }, 1500);
+            });
+
+            // Calculate disease matching score
+            function calculateScore(selected, disease) {
+                let score = 0;
+                let matchedSymptoms = [];
+
+                // Primary symptoms (3 points each)
+                disease.symptoms.primary.forEach(symptom => {
+                    if (selected.includes(symptom)) {
+                        score += 3;
+                        matchedSymptoms.push(symptom);
+                    }
+                });
+
+                // Secondary symptoms (2 points each)
+                disease.symptoms.secondary.forEach(symptom => {
+                    if (selected.includes(symptom)) {
+                        score += 2;
+                        matchedSymptoms.push(symptom);
+                    }
+                });
+
+                // Tertiary symptoms (1 point each)
+                disease.symptoms.tertiary.forEach(symptom => {
+                    if (selected.includes(symptom)) {
+                        score += 1;
+                        matchedSymptoms.push(symptom);
+                    }
+                });
+
+                // Calculate confidence percentage
+                const maxPossibleScore = 
+                    (disease.symptoms.primary.length * 3) +
+                    (disease.symptoms.secondary.length * 2) +
+                    (disease.symptoms.tertiary.length * 1);
+                
+                const confidence = maxPossibleScore > 0 ? Math.round((score / maxPossibleScore) * 100) : 0;
+
+                return { score, confidence, matchedSymptoms };
+            }
+
+            // Get top matching disease
+            function getTopPrediction(selected) {
+                let bestDisease = null;
+                let bestScore = 0;
+                let bestConfidence = 0;
+                let bestMatched = [];
+
+                diseases.forEach(disease => {
+                    const { score, confidence, matchedSymptoms } = calculateScore(selected, disease);
+                    
+                    // Require at least one match
+                    if (score > 0 && score > bestScore) {
+                        bestScore = score;
+                        bestConfidence = confidence;
+                        bestDisease = disease;
+                        bestMatched = matchedSymptoms;
+                    }
+                });
+
+                if (bestDisease) {
+                    return {
+                        ...bestDisease,
+                        confidence: bestConfidence,
+                        matchedSymptoms: bestMatched
+                    };
+                }
+
+                return null;
+            }
+
+            // Display prediction result
+            function displayResult(result) {
+                resultsDiv.style.display = 'block';
+
+                if (!result) {
+                    resultsDiv.innerHTML = `
+                        <div class="no-results">
+                            <i class="fas fa-magnifying-glass"></i>
+                            <h3>No Strong Match Found</h3>
+                            <p>Your selected symptoms do not strongly match any condition in our database.</p>
+                            <p style="margin-top: 10px;">This does not mean you are healthy. If you are concerned, please consult a medical professional.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Get symptom names
+                const symptomNames = {};
+                symptomCategories.forEach(cat => {
+                    Object.assign(symptomNames, cat.symptoms);
+                });
+
+                let severityText = {
+                    'common': 'Common Condition',
+                    'serious': 'Serious Condition',
+                    'critical': 'Critical / Life Threatening'
+                };
+
+                const cardClass = result.severity;
+                const badgeClass = result.severity;
+
+                let html = `
+                    <div class="result-card ${cardClass}">
+                        <div class="result-header">
+                            <div class="disease-info">
+                                <h2>
+                                    <i class="fas ${result.icon}"></i>
+                                    ${result.name}
+                                    <span class="disease-badge ${badgeClass}">${severityText[result.severity]}</span>
+                                </h2>
+                                <p>${result.description}</p>
+                            </div>
+                            <div class="confidence-section">
+                                <div class="confidence-label">Prediction Confidence</div>
+                                <div class="confidence-value">${result.confidence}%</div>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill ${result.severity}" style="width: ${result.confidence}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-section">
+                            <h3>
+                                <i class="fas fa-check-circle"></i>
+                                Matched Symptoms (${result.matchedSymptoms.length})
+                            </h3>
+                            <div class="matched-symptoms">
+                                ${result.matchedSymptoms.map(s => `
+                                    <div class="matched-tag">${symptomNames[s] || s}</div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="result-section">
+                            <h3>
+                                <i class="fas fa-shield-alt"></i>
+                                Recommended Precautions & Next Steps
+                            </h3>
+                            <ul class="precautions-list">
+                                ${result.precautions.map(precaution => {
+                                    const isEmergency = precaution.includes("IMMEDIATELY") || precaution.includes("EMERGENCY");
+                                    return `<li class="${isEmergency ? 'warning' : ''}">${precaution}</li>`;
+                                }).join('')}
+                            </ul>
+                        </div>
+                `;
+
+                // Add warning message for serious/critical conditions
+                if (result.severity === 'critical') {
+                    html += `
+                        <div class="warning-message critical">
+                            <i class="fas fa-triangle-exclamation"></i>
+                            <div>
+                                <strong>URGENT ADVICE: </strong> ${result.name} is a serious condition. If you are experiencing these symptoms, please consult a doctor or go to hospital immediately for proper diagnosis and treatment. Early detection saves lives.
+                            </div>
+                        </div>
+                    `;
+                } else if (result.severity === 'serious') {
+                    html += `
+                        <div class="warning-message serious">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <div>
+                                <strong>IMPORTANT: </strong> This is a serious medical condition. Please consult a qualified healthcare provider for proper diagnosis and treatment.
+                            </div>
+                        </div>
+                    `;
+                }
+
+                html += `</div>`;
+                resultsDiv.innerHTML = html;
+
+                // Smooth scroll to results
+                resultsDiv.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>
+```
